@@ -1,0 +1,185 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -960,
+        80
+      ],
+      "id": "f839bf16-3757-43de-ba7b-d88df58bfd12",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "VgrOWeVo3bLWwx3z",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{$json.id}}",
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -752,
+        80
+      ],
+      "id": "6de9179d-68e9-4b10-a478-cccbbe4931c3",
+      "name": "Get a message",
+      "webhookId": "bb450806-53dd-42ed-9517-cea9b02ee580",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "VgrOWeVo3bLWwx3z",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI assistant that replies to emails in a professional and concise manner.\n\nReturn the response ONLY in HTML format.\n\nFormatting Rules:\n- Greeting on first line\n- Use <br> for line breaks\n- Add a blank line using <br><br>\n- Closing must be exactly:\n\nThanks,<br>\nVishnu\n\nEmail Content:\nFrom: {{$node[\"Get a message\"].json.from}}\nMessage:\n{{$node[\"Get a message\"].json.text || $node[\"Get a message\"].json.snippet}}\n\nResponse format example:\nHi Vishnu,<br>\nThank you for your message.<br><br>\nThanks,<br>\nRavi",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "HumanMessagePromptTemplate",
+              "message": "="
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -544,
+        80
+      ],
+      "id": "ac76879b-0732-43f4-99ae-ac41935d0c1f",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -624,
+        288
+      ],
+      "id": "fcc98edf-309e-4a19-bfca-d2607c1f3eb1",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "BoWyEGyOGLuocMbg",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{$node[\"Get a message\"].json.from.value[0].address}}",
+        "subject": "={{$node[\"Get a message\"].json.subject}}",
+        "message": "={{$node[\"Basic LLM Chain\"].json.text}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -192,
+        80
+      ],
+      "id": "fb35e233-3820-4ceb-b379-d09d805f34de",
+      "name": "Send a message",
+      "webhookId": "913dcf1d-713b-4ce9-bcad-8eed11803999",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "VgrOWeVo3bLWwx3z",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a message": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "86a795ad-581d-4d23-8628-d11cd3e9946b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0177b3522bdfc75b9aef6275eb16d6058062e818962c411a89c3570c21df9756"
+  },
+  "id": "155bYRX5Qo2ekWMi",
+  "tags": []
+}
